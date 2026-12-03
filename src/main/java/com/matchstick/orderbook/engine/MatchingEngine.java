@@ -30,6 +30,7 @@ public class MatchingEngine {
     private final SequenceGenerator sequenceGenerator;
     private final TradeListener tradeListener;
     private final OrderLifecycleListener lifecycleListener;
+    private boolean useSystemClockForTrades;
 
     public MatchingEngine(String instrumentId) {
         this(new OrderBook(instrumentId), new TradePool(), new SequenceGenerator(),
@@ -133,20 +134,24 @@ public class MatchingEngine {
                 long buyId = isBuy ? incoming.getOrderId() : makerOrder.getOrderId();
                 long sellId = isBuy ? makerOrder.getOrderId() : incoming.getOrderId();
 
+                long tradeTimestamp = useSystemClockForTrades
+                        ? System.nanoTime()
+                        : incoming.getTimestamp();
+
                 Trade trade = tradePool.borrow(
                         tradeId,
                         buyId,
                         sellId,
                         makerPrice, // Maker price improvement
                         fillQty,
-                        incoming.getTimestamp()
+                        tradeTimestamp
                 );
 
                 incoming.setQuantity(incomingQty - fillQty);
 
                 if (fillQty == makerQty) {
-                    makerOrder.setQuantity(0);
                     orderBook.removeHeadOrder(bestOpposite);
+                    makerOrder.setQuantity(0);
                     tradeListener.onTrade(trade);
                     lifecycleListener.onOrderFullyFilled(makerOrder);
                 } else {
@@ -195,5 +200,17 @@ public class MatchingEngine {
 
     public SequenceGenerator getSequenceGenerator() {
         return sequenceGenerator;
+    }
+
+    /**
+     * Controls whether trade execution timestamps are deterministic (from incoming order timestamp, default)
+     * or non-deterministic (from {@link System#nanoTime()}, demonstrating replay divergence).
+     */
+    public void setUseSystemClockForTrades(boolean useSystemClockForTrades) {
+        this.useSystemClockForTrades = useSystemClockForTrades;
+    }
+
+    public boolean isUseSystemClockForTrades() {
+        return useSystemClockForTrades;
     }
 }

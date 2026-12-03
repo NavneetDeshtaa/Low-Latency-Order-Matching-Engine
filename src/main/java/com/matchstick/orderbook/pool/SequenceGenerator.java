@@ -44,6 +44,17 @@ public class SequenceGenerator {
     }
 
     /**
+     * Restores both monotonic counters from a persisted snapshot checkpoint.
+     */
+    public void restore(long tradeIdCounter, long sequenceCounter) {
+        if (tradeIdCounter < 0 || sequenceCounter < 0) {
+            throw new IllegalArgumentException("Restored counters must be non-negative");
+        }
+        this.tradeIdCounter = tradeIdCounter;
+        this.sequenceCounter = sequenceCounter;
+    }
+
+    /**
      * Resets both monotonic counters back to zero.
      */
     public void reset() {
