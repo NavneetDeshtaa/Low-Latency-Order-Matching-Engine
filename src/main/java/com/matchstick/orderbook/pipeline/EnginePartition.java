@@ -4,6 +4,7 @@ import com.matchstick.orderbook.engine.MatchingEngine;
 import com.matchstick.orderbook.engine.OrderBook;
 import com.matchstick.orderbook.engine.OrderLifecycleListener;
 import com.matchstick.orderbook.engine.TradeListener;
+import com.matchstick.orderbook.gateway.MarketDataPublisher;
 import com.matchstick.orderbook.model.Order;
 import com.matchstick.orderbook.persistence.AsyncFileEventLog;
 import com.matchstick.orderbook.persistence.SnapshotManager;
@@ -69,6 +70,18 @@ public class EnginePartition implements AutoCloseable {
                            int ringBufferSize,
                            Path dataDirectory,
                            long snapshotInterval) {
+        this(instrumentId, tradeListener, lifecycleListener, ingressQueueCapacity, ringBufferSize,
+                dataDirectory, snapshotInterval, null);
+    }
+
+    public EnginePartition(String instrumentId,
+                           TradeListener tradeListener,
+                           OrderLifecycleListener lifecycleListener,
+                           int ingressQueueCapacity,
+                           int ringBufferSize,
+                           Path dataDirectory,
+                           long snapshotInterval,
+                           MarketDataPublisher marketDataPublisher) {
         this.instrumentId = Objects.requireNonNull(instrumentId, "instrumentId cannot be null");
         this.orderBook = new OrderBook(instrumentId);
         this.tradePool = new TradePool();
@@ -83,12 +96,15 @@ public class EnginePartition implements AutoCloseable {
         }
 
         TradeListener delegateTradeListener = tradeListener != null ? tradeListener : TradeListener.NO_OP;
-        TradeListener effectiveTradeListener = (this.eventLog != null)
-                ? trade -> {
-                    this.eventLog.logTrade(trade);
-                    delegateTradeListener.onTrade(trade);
-                }
-                : delegateTradeListener;
+        TradeListener effectiveTradeListener = trade -> {
+            if (this.eventLog != null) {
+                this.eventLog.logTrade(trade);
+            }
+            if (marketDataPublisher != null) {
+                marketDataPublisher.offerTrade(this.instrumentId, trade);
+            }
+            delegateTradeListener.onTrade(trade);
+        };
 
         this.matchingEngine = new MatchingEngine(
                 this.orderBook,
@@ -101,7 +117,8 @@ public class EnginePartition implements AutoCloseable {
                 this.matchingEngine,
                 this.eventLog,
                 this.snapshotManager,
-                snapshotInterval
+                snapshotInterval,
+                marketDataPublisher
         );
         this.eventProcessor = new DisruptorEventProcessor(instrumentId, ringBufferSize, this.eventHandler);
         this.ingressPublisher = new IngressPublisher(instrumentId, ingressQueueCapacity, this.eventProcessor);

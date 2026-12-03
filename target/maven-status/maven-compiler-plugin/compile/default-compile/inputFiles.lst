@@ -1,5 +1,6 @@
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\persistence\SnapshotData.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\pipeline\DisruptorEventProcessor.java
+C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\gateway\FixGateway.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\engine\TradeListener.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\engine\OrderLifecycleListener.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\persistence\ReplayProcessor.java
@@ -15,7 +16,10 @@ C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderboo
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\persistence\LoggedTradeRecord.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\pipeline\MatchingEventHandler.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\pool\SequenceGenerator.java
+C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\gateway\FixMessageParser.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\model\Trade.java
+C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\gateway\FixExecutionReportListener.java
+C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\gateway\MarketDataPublisher.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\pipeline\OrderEvent.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\engine\PriceLevel.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\persistence\ReplayDivergenceException.java
@@ -25,6 +29,9 @@ C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderboo
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\persistence\RecoveryResult.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\pipeline\OrderRouter.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\pipeline\OrderEventType.java
+C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\gateway\MarketDataWebSocketServer.java
+C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\server\MatchstickDemoServer.java
+C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\gateway\ParsedFixMessage.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\engine\CrossedBookException.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\engine\OrderRef.java
 C:\Users\navne\OneDrive\Desktop\Matchstick\src\main\java\com\matchstick\orderbook\pipeline\IngressPublisher.java

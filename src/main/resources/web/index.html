@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matchstick L2 Trading Terminal</title>
+    <style>
+        :root {
+            --bg: #0b0f17;
+            --panel: #121826;
+            --panel-alt: #182032;
+            --border: #253047;
+            --text: #e2e8f0;
+            --muted: #8b9bb4;
+            --green: #10b981;
+            --green-bg: rgba(16, 185, 129, 0.16);
+            --red: #ef4444;
+            --red-bg: rgba(239, 68, 68, 0.16);
+            --accent: #38bdf8;
+            --amber: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand h1 {
+            font-size: 18px;
+            letter-spacing: 0.5px;
+            color: #fff;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+        }
+
+        .badge.connected {
+            color: var(--green);
+            border-color: var(--green);
+            background: var(--green-bg);
+        }
+
+        .badge.disconnected {
+            color: var(--red);
+            border-color: var(--red);
+            background: var(--red-bg);
+        }
+
+        .symbol-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            background: var(--panel-alt);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #07101d;
+            border-color: var(--accent);
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .kpi {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+
+        .kpi .label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .kpi .value {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 4px;
+            color: #fff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 1100px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card h2 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .ladder-header,
+        .ladder-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 0.7fr;
+            font-size: 12px;
+            padding: 4px 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ladder-header {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .ladder-item {
+            position: relative;
+            border-radius: 4px;
+            margin-bottom: 2px;
+            overflow: hidden;
+        }
+
+        .depth-bar {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            z-index: 0;
+            transition: width 0.12s ease;
+        }
+
+        .ask-bar {
+            background: var(--red-bg);
+        }
+
+        .bid-bar {
+            background: var(--green-bg);
+        }
+
+        .ask-price {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        .bid-price {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .spread-bar {
+            text-align: center;
+            padding: 6px;
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--amber);
+            font-weight: 600;
+            margin: 4px 0;
+        }
+
+        .ticker {
+            max-height: 360px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12px;
+        }
+
+        .trade-row {
+            display: grid;
+            grid-template-columns: 0.7fr 0.8fr 0.7fr 1.2fr;
+            padding: 5px 8px;
+            background: var(--panel-alt);
+            border-radius: 4px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 11px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 6px;
+            padding: 7px 9px;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        button.action {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-buy {
+            background: var(--green);
+            color: #041d14;
+        }
+
+        .btn-sell {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #061322;
+        }
+
+        .btn-muted {
+            background: var(--panel-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .log-box {
+            background: #080b12;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 11px;
+            min-height: 70px;
+            max-height: 140px;
+            overflow-y: auto;
+            color: #a5f3fc;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <h1>Matchstick Exchange Terminal</h1>
+            <span id="wsStatus" class="badge disconnected">WS DISCONNECTED</span>
+        </div>
+        <div class="symbol-tabs">
+            <button class="tab-btn active" onclick="selectSymbol('AAPL', this)">AAPL</button>
+            <button class="tab-btn" onclick="selectSymbol('BTC', this)">BTC</button>
+        </div>
+    </header>
+
+    <section class="kpis">
+        <div class="kpi">
+            <div class="label">Best Bid</div>
+            <div id="kpiBid" class="value">—</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Best Ask</div>
+            <div id="kpiAsk" class="value">—</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Spread</div>
+            <div id="kpiSpread" class="value">—</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Total Orders</div>
+            <div id="kpiOrders" class="value">0</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Live Rate (ops/s)</div>
+            <div id="kpiRate" class="value">0</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Total Trades</div>
+            <div id="kpiTrades" class="value">0</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Dropped WS Frames</div>
+            <div id="kpiDropped" class="value">0</div>
+        </div>
+    </section>
+
+    <div class="grid">
+        <div class="card">
+            <h2>L2 Order Book Ladder (<span id="ladderSymbol">AAPL</span>)</h2>
+            <div class="ladder-header"><span>Price ($)</span><span>Quantity</span><span>Orders</span></div>
+            <div id="asksContainer"></div>
+            <div id="spreadBanner" class="spread-bar">SPREAD: —</div>
+            <div id="bidsContainer"></div>
+        </div>
+
+        <div class="card">
+            <h2>Real-Time Trade Ticker</h2>
+            <div class="ladder-header" style="grid-template-columns:0.7fr 0.8fr 0.7fr 1.2fr;">
+                <span>ID</span><span>Price ($)</span><span>Qty</span><span>Buy / Sell</span>
+            </div>
+            <div id="tradeTicker" class="ticker"></div>
+        </div>
+
+        <div class="card">
+            <h2>Order Entry &amp; FIX 4.2 Gateway</h2>
+            <div class="form-grid">
+                <div><label>Order ID</label><input id="ordId" type="number" value="1001"></div>
+                <div><label>Price (cents)</label><input id="ordPrice" type="number" value="15000"></div>
+                <div><label>Quantity</label><input id="ordQty" type="number" value="100"></div>
+                <div>
+                    <label>Side</label>
+                    <select id="ordSide">
+                        <option value="BUY">BUY (1)</option>
+                        <option value="SELL">SELL (2)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="action btn-buy" onclick="submitManualOrder('BUY')">Submit BUY</button>
+                <button class="action btn-sell" onclick="submitManualOrder('SELL')">Submit SELL</button>
+                <button class="action btn-muted" onclick="cancelManualOrder()">Cancel ID</button>
+            </div>
+
+            <label style="margin-top:6px;">Raw FIX 4.2 Message (Pipe-Delimited)</label>
+            <input id="fixInput" type="text" value="35=D|11=2001|55=AAPL|44=15000|38=50|54=2">
+            <div class="btn-row">
+                <button class="action btn-accent" onclick="sendRawFix()">Send FIX 35=D / 35=F</button>
+            </div>
+            <div id="fixLog" class="log-box">Ready for FIX 4.2 Execution Reports...</div>
+
+            <h2 style="margin-top:6px;">Traffic Simulator</h2>
+            <div class="form-grid">
+                <div><label>Orders / sec</label><input id="simRate" type="number" value="200"></div>
+                <div><label>Cross % (0-100)</label><input id="simCross" type="number" value="30"></div>
+            </div>
+            <div class="btn-row">
+                <button class="action btn-accent" onclick="toggleSimulator(true)">Start Simulator</button>
+                <button class="action btn-muted" onclick="toggleSimulator(false)">Stop</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSymbol = 'AAPL';
+        let ws = null;
+        const bookCache = {};
+
+        let pendingDepth = null;
+        let pendingTrades = [];
+        let pendingMetrics = null;
+        let renderScheduled = false;
+        let prevOrders = null;
+        let prevMetricsTs = null;
+
+        function scheduleRender() {
+            if (!renderScheduled) {
+                renderScheduled = true;
+                requestAnimationFrame(flushRender);
+            }
+        }
+
+        function flushRender() {
+            renderScheduled = false;
+            if (pendingDepth && pendingDepth.symbol === currentSymbol) {
+                renderDepth(pendingDepth);
+                pendingDepth = null;
+            }
+            if (pendingTrades.length > 0) {
+                const ticker = document.getElementById('tradeTicker');
+                const frag = document.createDocumentFragment();
+                const slice = pendingTrades.slice(-40).reverse();
+                for (const t of slice) {
+                    const row = document.createElement('div');
+                    row.className = 'trade-row';
+                    row.innerHTML = `<span>#${t.tradeId}</span><span style="color:var(--accent);font-weight:700">${formatPrice(t.price)}</span><span>${t.quantity}</span><span>B:${t.buyOrderId} / S:${t.sellOrderId}</span>`;
+                    frag.appendChild(row);
+                }
+                ticker.prepend(frag);
+                while (ticker.children.length > 60) {
+                    ticker.removeChild(ticker.lastChild);
+                }
+                pendingTrades = [];
+            }
+            if (pendingMetrics) {
+                const msg = pendingMetrics;
+                pendingMetrics = null;
+                document.getElementById('kpiOrders').textContent = msg.totalOrders.toLocaleString();
+                document.getElementById('kpiTrades').textContent = msg.totalTrades.toLocaleString();
+                document.getElementById('kpiDropped').textContent = msg.droppedMarketDataFrames.toLocaleString();
+                if (prevOrders !== null && prevMetricsTs !== null && msg.timestamp > prevMetricsTs) {
+                    const dtSec = (msg.timestamp - prevMetricsTs) / 1000.0;
+                    const rate = Math.max(0, Math.round((msg.totalOrders - prevOrders) / dtSec));
+                    document.getElementById('kpiRate').textContent = rate.toLocaleString();
+                }
+                prevOrders = msg.totalOrders;
+                prevMetricsTs = msg.timestamp;
+            }
+        }
+
+        function formatPrice(ticks) {
+            return ticks > 0 ? '$' + (ticks / 100).toFixed(2) : '—';
+        }
+
+        function selectSymbol(sym, btn) {
+            currentSymbol = sym;
+            pendingTrades = [];
+            document.getElementById('ladderSymbol').textContent = sym;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (bookCache[sym]) {
+                renderDepth(bookCache[sym]);
+            } else {
+                fetchInitialBook(sym);
+            }
+        }
+
+        async function connectWebSocket() {
+            let wsPort = 8081;
+            try {
+                const cfg = await fetch('/api/config').then(r => r.json());
+                if (cfg.wsPort) wsPort = cfg.wsPort;
+            } catch (e) { }
+
+            const host = window.location.hostname || 'localhost';
+            ws = new WebSocket(`ws://${host}:${wsPort}`);
+            ws.onopen = () => {
+                const badge = document.getElementById('wsStatus');
+                badge.textContent = `WS CONNECTED :${wsPort}`;
+                badge.className = 'badge connected';
+            };
+            ws.onclose = () => {
+                const badge = document.getElementById('wsStatus');
+                badge.textContent = 'WS DISCONNECTED';
+                badge.className = 'badge disconnected';
+                setTimeout(connectWebSocket, 1500);
+            };
+            ws.onmessage = (evt) => {
+                const msg = JSON.parse(evt.data);
+                if (msg.type === 'BOOK_DEPTH') {
+                    bookCache[msg.symbol] = msg;
+                    if (msg.symbol === currentSymbol) {
+                        pendingDepth = msg;
+                        scheduleRender();
+                    }
+                } else if (msg.type === 'TRADE') {
+                    if (msg.symbol === currentSymbol) {
+                        pendingTrades.push(msg);
+                        if (pendingTrades.length > 80) pendingTrades.shift();
+                        scheduleRender();
+                    }
+                } else if (msg.type === 'METRICS') {
+                    pendingMetrics = msg;
+                    scheduleRender();
+                }
+            };
+        }
+
+        async function fetchInitialBook(sym) {
+            try {
+                const data = await fetch(`/api/books?symbol=${encodeURIComponent(sym)}`).then(r => r.json());
+                bookCache[sym] = data;
+                renderDepth(data);
+            } catch (e) { }
+        }
+
+        function renderDepth(d) {
+            document.getElementById('kpiBid').textContent = formatPrice(d.bestBid);
+            document.getElementById('kpiAsk').textContent = formatPrice(d.bestAsk);
+            document.getElementById('kpiSpread').textContent = d.spread >= 0 ? formatPrice(d.spread) : '—';
+            document.getElementById('spreadBanner').textContent =
+                d.spread >= 0 ? `SPREAD: ${formatPrice(d.spread)} (${d.spread} ticks)` : 'SPREAD: —';
+
+            const asks = (d.asks || []).slice().reverse();
+            const bids = d.bids || [];
+            const maxVol = Math.max(1, ...asks.map(a => a[1]), ...bids.map(b => b[1]));
+
+            document.getElementById('asksContainer').innerHTML = asks.map(lvl => `
+            <div class="ladder-item">
+                <div class="depth-bar ask-bar" style="width:${(lvl[1] / maxVol * 100).toFixed(1)}%"></div>
+                <div class="ladder-row">
+                    <span class="ask-price">${formatPrice(lvl[0])}</span>
+                    <span>${lvl[1]}</span>
+                    <span>${lvl[2]}</span>
+                </div>
+            </div>`).join('');
+
+            document.getElementById('bidsContainer').innerHTML = bids.map(lvl => `
+            <div class="ladder-item">
+                <div class="depth-bar bid-bar" style="width:${(lvl[1] / maxVol * 100).toFixed(1)}%"></div>
+                <div class="ladder-row">
+                    <span class="bid-price">${formatPrice(lvl[0])}</span>
+                    <span>${lvl[1]}</span>
+                    <span>${lvl[2]}</span>
+                </div>
+            </div>`).join('');
+        }
+
+        function prependTrade(t) {
+            const ticker = document.getElementById('tradeTicker');
+            const row = document.createElement('div');
+            row.className = 'trade-row';
+            row.innerHTML = `<span>#${t.tradeId}</span><span style="color:var(--accent);font-weight:700">${formatPrice(t.price)}</span><span>${t.quantity}</span><span>B:${t.buyOrderId} / S:${t.sellOrderId}</span>`;
+            ticker.prepend(row);
+            while (ticker.children.length > 60) {
+                ticker.removeChild(ticker.lastChild);
+            }
+        }
+
+        async function submitManualOrder(side) {
+            const orderId = Number(document.getElementById('ordId').value);
+            const price = Number(document.getElementById('ordPrice').value);
+            const quantity = Number(document.getElementById('ordQty').value);
+            const resp = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symbol: currentSymbol, orderId, price, quantity, side })
+            }).then(r => r.text());
+            document.getElementById('ordId').value = orderId + 1;
+            appendFixLog(`ORDER -> ${resp}`);
+        }
+
+        async function cancelManualOrder() {
+            const orderId = Number(document.getElementById('ordId').value);
+            const resp = await fetch('/api/cancel', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symbol: currentSymbol, orderId })
+            }).then(r => r.text());
+            appendFixLog(`CANCEL -> ${resp}`);
+        }
+
+        async function sendRawFix() {
+            const raw = document.getElementById('fixInput').value;
+            const resp = await fetch('/api/fix', { method: 'POST', body: raw }).then(r => r.text());
+            appendFixLog(`IN : ${raw}\nOUT: ${resp}`);
+        }
+
+        async function toggleSimulator(enable) {
+            const rate = Number(document.getElementById('simRate').value);
+            const crossPct = Number(document.getElementById('simCross').value);
+            const resp = await fetch('/api/simulate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: enable, symbol: currentSymbol, rate, crossPct })
+            }).then(r => r.text());
+            appendFixLog(`SIM -> ${resp}`);
+        }
+
+        function appendFixLog(line) {
+            const box = document.getElementById('fixLog');
+            box.textContent = line + '\n' + box.textContent;
+        }
+
+        fetchInitialBook(currentSymbol);
+        connectWebSocket();
+    </script>
+</body>
+
+</html>

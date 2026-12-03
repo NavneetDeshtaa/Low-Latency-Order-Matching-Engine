@@ -2,6 +2,7 @@ package com.matchstick.orderbook.pipeline;
 
 import com.lmax.disruptor.EventHandler;
 import com.matchstick.orderbook.engine.MatchingEngine;
+import com.matchstick.orderbook.gateway.MarketDataPublisher;
 import com.matchstick.orderbook.model.Order;
 import com.matchstick.orderbook.model.Side;
 import com.matchstick.orderbook.persistence.AsyncFileEventLog;
@@ -13,8 +14,9 @@ import java.util.Objects;
 
 /**
  * Sole Disruptor consumer executing events sequentially on the single-threaded {@link MatchingEngine}.
- * Optionally appends processed events to an {@link AsyncFileEventLog} and triggers
- * periodic checkpoints via {@link SnapshotManager}.
+ * Optionally appends processed events to an {@link AsyncFileEventLog}, triggers
+ * periodic checkpoints via {@link SnapshotManager}, and offers non-blocking L2 depth
+ * updates to {@link MarketDataPublisher} on batch boundaries.
  */
 public class MatchingEventHandler implements EventHandler<OrderEvent> {
 
@@ -22,20 +24,30 @@ public class MatchingEventHandler implements EventHandler<OrderEvent> {
     private final AsyncFileEventLog eventLog;
     private final SnapshotManager snapshotManager;
     private final long snapshotInterval;
+    private final MarketDataPublisher marketDataPublisher;
     private volatile long processedCount;
 
     public MatchingEventHandler(MatchingEngine matchingEngine) {
-        this(matchingEngine, null, null, 0L);
+        this(matchingEngine, null, null, 0L, null);
     }
 
     public MatchingEventHandler(MatchingEngine matchingEngine,
                                 AsyncFileEventLog eventLog,
                                 SnapshotManager snapshotManager,
                                 long snapshotInterval) {
+        this(matchingEngine, eventLog, snapshotManager, snapshotInterval, null);
+    }
+
+    public MatchingEventHandler(MatchingEngine matchingEngine,
+                                AsyncFileEventLog eventLog,
+                                SnapshotManager snapshotManager,
+                                long snapshotInterval,
+                                MarketDataPublisher marketDataPublisher) {
         this.matchingEngine = Objects.requireNonNull(matchingEngine, "MatchingEngine cannot be null");
         this.eventLog = eventLog;
         this.snapshotManager = snapshotManager;
         this.snapshotInterval = snapshotInterval;
+        this.marketDataPublisher = marketDataPublisher;
     }
 
     @Override
@@ -78,6 +90,10 @@ public class MatchingEventHandler implements EventHandler<OrderEvent> {
 
         event.clear();
         processedCount++;
+
+        if (endOfBatch && marketDataPublisher != null) {
+            marketDataPublisher.offerBookDepth(matchingEngine.getOrderBook());
+        }
     }
 
     public long getProcessedCount() {
