@@ -26,6 +26,30 @@ public class Trade {
         this.timestamp = timestamp;
     }
 
+    /**
+     * Resets all fields to default values for object pool reuse.
+     */
+    public void reset() {
+        this.tradeId = 0L;
+        this.buyOrderId = 0L;
+        this.sellOrderId = 0L;
+        this.price = 0;
+        this.quantity = 0;
+        this.timestamp = 0L;
+    }
+
+    /**
+     * Populates all fields in-place for zero-allocation object pool reuse.
+     */
+    public void reset(long tradeId, long buyOrderId, long sellOrderId, int price, int quantity, long timestamp) {
+        this.tradeId = tradeId;
+        this.buyOrderId = buyOrderId;
+        this.sellOrderId = sellOrderId;
+        this.price = price;
+        this.quantity = quantity;
+        this.timestamp = timestamp;
+    }
+
     public long getTradeId() {
         return tradeId;
     }

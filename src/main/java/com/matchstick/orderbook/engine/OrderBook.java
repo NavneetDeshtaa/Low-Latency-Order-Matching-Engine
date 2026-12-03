@@ -97,11 +97,22 @@ public class OrderBook {
      * @return true if the order was found and cancelled, false otherwise
      */
     public boolean cancelOrder(long orderId) {
+        return cancelAndGetOrder(orderId) != null;
+    }
+
+    /**
+     * Cancels an order directly by ID in O(1) time and returns the cancelled Order instance.
+     *
+     * @param orderId the ID of the order to cancel
+     * @return the cancelled Order, or null if not found
+     */
+    public Order cancelAndGetOrder(long orderId) {
         OrderRef ref = orderIndex.remove(orderId);
         if (ref == null) {
-            return false;
+            return null;
         }
 
+        Order order = ref.getOrder();
         PriceLevel level = ref.getParent();
         if (level != null) {
             level.unlink(ref);
@@ -110,8 +121,38 @@ public class OrderBook {
                 ladder.remove(ref.getPrice());
             }
         }
+        ref.clear();
 
-        return true;
+        return order;
+    }
+
+    /**
+     * Pops and removes the head resting order from the specified PriceLevel in O(1) time
+     * with zero heap allocations, pruning the level from the ladder if it becomes empty.
+     *
+     * @param level the PriceLevel whose head order was completely filled
+     * @return the removed head Order, or null if the level was empty
+     */
+    public Order removeHeadOrder(PriceLevel level) {
+        if (level == null || level.isEmpty()) {
+            return null;
+        }
+        OrderRef ref = level.popHead();
+        if (ref == null) {
+            return null;
+        }
+        Order order = ref.getOrder();
+        orderIndex.remove(order.getOrderId());
+        if (level.isEmpty()) {
+            Int2ObjectRBTreeMap<PriceLevel> ladder = (level.getSide() == Side.BUY) ? bids : asks;
+            ladder.remove(level.getPrice());
+        }
+        ref.clear();
+        return order;
+    }
+
+    public boolean containsOrder(long orderId) {
+        return orderIndex.containsKey(orderId);
     }
 
     /**
@@ -139,23 +180,37 @@ public class OrderBook {
     }
 
     /**
+     * Returns the best bid PriceLevel without Optional allocation, or null if empty.
+     */
+    public PriceLevel peekBestBidLevel() {
+        if (bids.isEmpty()) {
+            return null;
+        }
+        return bids.get(bids.firstIntKey());
+    }
+
+    /**
+     * Returns the best ask PriceLevel without Optional allocation, or null if empty.
+     */
+    public PriceLevel peekBestAskLevel() {
+        if (asks.isEmpty()) {
+            return null;
+        }
+        return asks.get(asks.firstIntKey());
+    }
+
+    /**
      * Returns the best bid PriceLevel.
      */
     public Optional<PriceLevel> bestBidLevel() {
-        if (bids.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(bids.get(bids.firstIntKey()));
+        return Optional.ofNullable(peekBestBidLevel());
     }
 
     /**
      * Returns the best ask PriceLevel.
      */
     public Optional<PriceLevel> bestAskLevel() {
-        if (asks.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(asks.get(asks.firstIntKey()));
+        return Optional.ofNullable(peekBestAskLevel());
     }
 
     public boolean hasBids() {

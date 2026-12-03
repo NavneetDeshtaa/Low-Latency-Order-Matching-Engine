@@ -99,6 +99,24 @@ public class PriceLevel {
         orderCount--;
     }
 
+    /**
+     * Decrements the head order's remaining quantity and this level's totalQuantity
+     * on a partial fill without unlinking the head node.
+     *
+     * @param fillQuantity positive quantity filled (must be strictly less than head order quantity)
+     */
+    public void reduceHeadQuantity(int fillQuantity) {
+        if (head == null) {
+            throw new IllegalStateException("Cannot reduce head quantity on an empty PriceLevel");
+        }
+        if (fillQuantity <= 0 || fillQuantity >= head.getOrder().getQuantity()) {
+            throw new IllegalArgumentException(
+                    "Partial fillQuantity must be in (0, headQuantity), got: " + fillQuantity);
+        }
+        head.getOrder().setQuantity(head.getOrder().getQuantity() - fillQuantity);
+        totalQuantity -= fillQuantity;
+    }
+
     public int getPrice() {
         return price;
     }

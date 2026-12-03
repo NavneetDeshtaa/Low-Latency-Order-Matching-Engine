@@ -1,4 +1,15 @@
-com\matchstick\orderbook\engine\Phase1FailureModesTest.class
+com\matchstick\orderbook\engine\MatchingEngineTest$1.class
 com\matchstick\orderbook\model\ModelTest.class
 com\matchstick\orderbook\engine\OrderBookTest.class
+com\matchstick\orderbook\engine\MatchingEngineTest$2.class
+com\matchstick\orderbook\engine\MatchingEngineTest$TradeSnapshot.class
+com\matchstick\orderbook\pipeline\DisruptorPipelineTest$1.class
+com\matchstick\orderbook\engine\Phase2FailureModesTest.class
+com\matchstick\orderbook\engine\Phase1FailureModesTest.class
+com\matchstick\orderbook\engine\MatchingEngineTest.class
+com\matchstick\orderbook\pipeline\Phase3FailureModesTest.class
 com\matchstick\orderbook\engine\PriceLevelTest.class
+com\matchstick\orderbook\pipeline\DisruptorPipelineTest.class
+com\matchstick\orderbook\engine\MatchingEngineTest$3.class
+com\matchstick\orderbook\pipeline\VolatileCrashProcessRunner.class
+com\matchstick\orderbook\pool\TradePoolAndSequenceTest.class
